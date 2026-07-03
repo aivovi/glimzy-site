@@ -1,0 +1,42 @@
+---
+import Wordmark from './Wordmark.astro';
+---
+
+<header class="nav">
+  <div class="container nav-row">
+    <Wordmark />
+    <a class="nav-cta" href="/#feed">Coming to iOS <span class="arr">→</span></a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 10;
+  }
+
+  .nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.75rem;
+  }
+
+  .nav-cta {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .arr {
+    display: inline-block;
+    transition: translate var(--dur-fast) var(--ease);
+  }
+
+  .nav-cta:hover .arr {
+    translate: 3px 0;
+  }
+</style>

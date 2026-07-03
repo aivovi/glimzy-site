@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Page not found — Glimzy"
+  description="This page is not where it should be."
+  noindex
+>
+  <section class="notfound container">
+    <p class="kicker">404 · not found</p>
+    <h1 class="nf-word">lost</h1>
+    <p class="lead">not where it should be — like this page.</p>
+    <a class="nf-link" href="/">← Back to the feed</a>
+  </section>
+</Base>
+
+<style>
+  .notfound {
+    min-height: 78svh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 0.7rem;
+    padding-block: 8rem 4rem;
+  }
+
+  .nf-word {
+    font-size: clamp(4.5rem, 3.2rem + 7vw, 8.5rem);
+    line-height: 1;
+  }
+
+  .nf-link {
+    margin-top: 2rem;
+    font-size: var(--text-small);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--accent);
+  }
+</style>

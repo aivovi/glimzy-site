@@ -1,0 +1,38 @@
+---
+import DemoDeck from './DemoDeck.astro';
+---
+
+<section class="section snap" id="feed">
+  <div class="container feed-grid">
+    <div class="feed-copy">
+      <h2 data-reveal>A feed,<br />not a lesson.</h2>
+      <p class="lead feed-lead" data-reveal>
+        Full-screen word cards you flick like a feed — each one scheduled by spaced repetition
+        for the moment right before you'd forget.
+      </p>
+    </div>
+    <div data-reveal style="--rd: 90ms">
+      <DemoDeck />
+    </div>
+  </div>
+</section>
+
+<style>
+  .feed-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .feed-lead {
+    margin-top: 1.4rem;
+  }
+
+  @media (max-width: 820px) {
+    .feed-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>

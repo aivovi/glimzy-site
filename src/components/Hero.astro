@@ -1,0 +1,169 @@
+---
+import { corpus } from '../data/corpus';
+---
+
+<section class="hero snap" id="hero">
+  <div class="wall" aria-hidden="true">
+    <div class="tilt">
+      <p class="flow" id="flow">
+        {corpus.map((w) => <><span class:list={['w', { it: w.length % 4 === 0 }]}>{w}</span>{' '}</>)}
+      </p>
+    </div>
+  </div>
+  <div class="container hero-hl">
+    <h1>Remember<br />what you scroll.</h1>
+  </div>
+</section>
+
+<script>
+  const hero = document.getElementById('hero')!;
+  const flow = document.getElementById('flow')!;
+  const spans = [...flow.querySelectorAll<HTMLElement>('.w')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const BASE = [226, 226, 220];
+  const INK = [18, 18, 17];
+  const BLUE = [0, 47, 167];
+  const SIGMA = 46;
+  const DECAY = 0.94;
+
+  const nodes = spans.map((el) => ({ el, h: 0, x: 0, y: 0 }));
+
+  const measure = () => {
+    const pr = hero.getBoundingClientRect();
+    for (const n of nodes) {
+      const r = n.el.getBoundingClientRect();
+      n.x = r.left - pr.left + r.width / 2;
+      n.y = r.top - pr.top + r.height / 2;
+    }
+  };
+
+  let measured = false;
+  if (!reduced) {
+    document.fonts.ready.then(() => {
+      measure();
+      measured = true;
+    });
+    addEventListener('resize', measure);
+
+    let mx = -1e4;
+    let my = -1e4;
+    let lastMove = 0;
+    hero.addEventListener('mousemove', (e) => {
+      const r = hero.getBoundingClientRect();
+      mx = e.clientX - r.left;
+      my = e.clientY - r.top;
+      lastMove = performance.now();
+    });
+    hero.addEventListener('mouseleave', () => {
+      mx = my = -1e4;
+    });
+
+    let raf = 0;
+    const loop = (t: number) => {
+      let gx = mx;
+      let gy = my;
+      if (t - lastMove > 2800) {
+        const r = hero.getBoundingClientRect();
+        gx = r.width * (0.5 + 0.4 * Math.sin(t * 0.00027));
+        gy = r.height * (0.44 + 0.32 * Math.sin(t * 0.00046 + 1.2));
+      }
+      for (const n of nodes) {
+        const dx = n.x - gx;
+        const dy = n.y - gy;
+        const inf = Math.exp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA));
+        n.h = Math.max(n.h * DECAY, inf);
+        if (n.h < 0.004) continue;
+        const k = n.h;
+        const blueK = inf > 0.55 ? (inf - 0.55) / 0.45 : 0;
+        let css = 'rgb(';
+        for (let i = 0; i < 3; i++) {
+          const toInk = BASE[i] + (INK[i] - BASE[i]) * k;
+          css += Math.round(toInk + (BLUE[i] - toInk) * blueK) + (i < 2 ? ',' : ')');
+        }
+        n.el.style.color = css;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !raf) {
+        if (!measured) {
+          measure();
+          measured = true;
+        }
+        raf = requestAnimationFrame(loop);
+      } else if (!entry.isIntersecting && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
+    io.observe(hero);
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 540px;
+    overflow: clip;
+  }
+
+  .wall {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 84%);
+  }
+
+  .tilt {
+    position: absolute;
+    inset: -9%;
+    transform: rotate(-5deg);
+  }
+
+  .flow {
+    position: absolute;
+    inset: 7% 7% 4%;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: clamp(15px, 0.7rem + 0.65vw, 19px);
+    line-height: 2.15;
+    text-align: justify;
+    word-spacing: 1.05em;
+    letter-spacing: 0.005em;
+    color: var(--whisper);
+  }
+
+  .flow .w {
+    white-space: nowrap;
+  }
+
+  .flow .it {
+    font-style: italic;
+  }
+
+  .hero-hl {
+    position: absolute;
+    inset-inline: 0;
+    bottom: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  h1 {
+    font-size: var(--text-display);
+    line-height: 1.02;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow {
+      color: var(--whisper-static);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .flow {
+      inset: 6% 6% 4%;
+      line-height: 2.3;
+    }
+  }
+</style>
